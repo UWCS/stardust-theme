@@ -1,256 +1,138 @@
-function debounce(func, wait) {
-    var timeout;
+(() => {
+    const input = document.getElementById("search-input");
+    const container = document.getElementById("search");
+    const toggle = document.getElementById("search-toggle");
+    const results = document.querySelector(".search-results");
+    const items = document.querySelector(".search-results__items");
+    const status = document.querySelector(".search-results__status");
+    if (!input || !container || !toggle || !results || !items || !status) return;
 
-    return function () {
-        var context = this;
-        var args = arguments;
-        clearTimeout(timeout);
+    const options = { bool: "AND", fields: { title: { boost: 2 }, body: { boost: 1 } } };
+    const limit = 10;
+    let pendingIndex, timer, generation = 0;
 
-        timeout = setTimeout(function () {
-            timeout = null;
-            func.apply(context, args);
-        }, wait);
-    };
-}
-
-// Taken from mdbook
-// The strategy is as follows:
-// First, assign a value to each word in the document:
-//  Words that correspond to search terms (stemmer aware): 40
-//  Normal words: 2
-//  First word in a sentence: 8
-// Then use a sliding window with a constant number of words and count the
-// sum of the values of the words within the window. Then use the window that got the
-// maximum sum. If there are multiple maximas, then get the last one.
-// Enclose the terms in <b>.
-function makeTeaser(body, terms) {
-    var TERM_WEIGHT = 40;
-    var NORMAL_WORD_WEIGHT = 2;
-    var FIRST_WORD_WEIGHT = 8;
-    var TEASER_MAX_WORDS = 30;
-
-    var stemmedTerms = terms.map(function (w) {
-        return elasticlunr.stemmer(w.toLowerCase());
-    });
-    var termFound = false;
-    var index = 0;
-    var weighted = []; // contains elements of ["word", weight, index_in_document]
-
-    // split in sentences, then words
-    var sentences = body.toLowerCase().split(". ");
-
-    for (var i in sentences) {
-        var words = sentences[i].split(" ");
-        var value = FIRST_WORD_WEIGHT;
-
-        for (var j in words) {
-            var word = words[j];
-
-            if (word.length > 0) {
-                for (var k in stemmedTerms) {
-                    if (elasticlunr.stemmer(word).startsWith(stemmedTerms[k])) {
-                        value = TERM_WEIGHT;
-                        termFound = true;
-                    }
-                }
-                weighted.push([word, value, index]);
-                value = NORMAL_WORD_WEIGHT;
-            }
-
-            index += word.length;
-            index += 1;  // ' ' or '.' if last word in sentence
-        }
-
-        index += 1;  // because we split at a two-char boundary '. '
-    }
-
-    if (weighted.length === 0) {
-        return body;
-    }
-
-    var windowWeights = [];
-    var windowSize = Math.min(weighted.length, TEASER_MAX_WORDS);
-    // We add a window with all the weights first
-    var curSum = 0;
-    for (var i = 0; i < windowSize; i++) {
-        curSum += weighted[i][1];
-    }
-    windowWeights.push(curSum);
-
-    for (var i = 0; i < weighted.length - windowSize; i++) {
-        curSum -= weighted[i][1];
-        curSum += weighted[i + windowSize][1];
-        windowWeights.push(curSum);
-    }
-
-    // If we didn't find the term, just pick the first window
-    var maxSumIndex = 0;
-    if (termFound) {
-        var maxFound = 0;
-        // backwards
-        for (var i = windowWeights.length - 1; i >= 0; i--) {
-            if (windowWeights[i] > maxFound) {
-                maxFound = windowWeights[i];
-                maxSumIndex = i;
-            }
-        }
-    }
-
-    var teaser = [];
-    var startIndex = weighted[maxSumIndex][2];
-    for (var i = maxSumIndex; i < maxSumIndex + windowSize; i++) {
-        var word = weighted[i];
-        if (startIndex < word[2]) {
-            // missing text from index to start of `word`
-            teaser.push(body.substring(startIndex, word[2]));
-            startIndex = word[2];
-        }
-
-        // add <em/> around search terms
-        if (word[1] === TERM_WEIGHT) {
-            teaser.push("<b>");
-        }
-        startIndex = word[2] + word[0].length;
-        teaser.push(body.substring(word[2], startIndex));
-
-        if (word[1] === TERM_WEIGHT) {
-            teaser.push("</b>");
-        }
-    }
-    teaser.push("…");
-    return teaser.join("");
-}
-
-function formatSearchResultItem(item, terms) {
-    return '<div class="search-results__item">'
-        + `<a href="${item.ref}"><h5>${item.doc.title}</h5>`
-        + `<div>${makeTeaser(item.doc.body, terms)}</div>`
-        + '</div></a>';
-}
-
-function initSearch() {
-    var $searchInput = document.getElementById("search-input");
-    var $searchResults = document.querySelector(".search-results");
-    var $searchResultsItems = document.querySelector(".search-results__items");
-    var MAX_ITEMS = 10;
-
-    var options = {
-        bool: "AND",
-        fields: {
-            title: { boost: 2 },
-            body: { boost: 1 },
-        }
-    };
-    var currentTerm = "";
-    var index;
-
-    var initIndex = async function () {
-        if (index === undefined) {
-            var url = "/search_index.en.json";
-            // if (document.URL.startsWith("https://uwcs.co.uk") && !document.URL.contains("archive")) {
-            //     // Use draft index if not in archive
-            //     url = "https://draft.uwcs.co.uk/search_index.en.json"
-            // }
-            index = fetch(url)
-                .then(
-                    async function (response) {
-                        return await elasticlunr.Index.load(await response.json());
-                    }
-                );
-        }
-        let res = await index;
-        return res;
-    }
-
-    var lastResults = undefined;
-    $searchInput.addEventListener("keyup", debounce(async function () {
-        var term = $searchInput.value.trim();
-        if (term === currentTerm || term.length < 3) {
-            return;
-        }
-        $searchResults.style.display = term === "" ? "none" : "block";
-        $searchResultsItems.innerHTML = "";
-        currentTerm = term;
-        if (term === "") {
-            return;
-        }
-
-        var results = (await initIndex()).search(term, options);
-        if (results.length === 0) {
-            $searchResults.style.display = "none";
-            return;
-        }
-
-
-        function genResults(res) {
-            $searchResultsItems.innerHTML = "";
-            res.sort((a, b) => a.ref.includes("archive") - b.ref.includes("archive"));
-            for (var i = 0; i < res.length; i++) {
-                if (res[i].ref.includes("archive") && (i == 0 || !res[i - 1].ref.includes("archive"))) {
-                    var item = document.createElement("h3");
-                    item.innerHTML = "Archive";
-                    $searchResultsItems.appendChild(item);
-                }
-                var item = document.createElement("li");
-                item.innerHTML = formatSearchResultItem(res[i], term.split(" "));
-                $searchResultsItems.appendChild(item);
-            }
-        }
-        genResults(results.slice(0, Math.min(results.length, MAX_ITEMS)))
-
-        if (results.length > MAX_ITEMS) {
-            lastResults = results;
-            var btn = document.createElement("button");
-            btn.classList.add("nav-link");
-            btn.innerHTML = `Load all ${results.length} results`;
-            btn.addEventListener("click", (e) => {
-                if (lastResults) {
-                    genResults(lastResults);
-                }
-                e.stopPropagation();
+    function loadIndex() {
+        if (!pendingIndex) {
+            pendingIndex = fetch(container.dataset.indexUrl).then(response => {
+                if (!response.ok) throw new Error(`Search index: ${response.status}`);
+                return response.json();
+            }).then(data => elasticlunr.Index.load(data)).catch(error => {
+                pendingIndex = undefined; // allow further attempt
+                throw error;
             });
-            $searchResultsItems.appendChild(btn);
         }
-    }, 150));
+        return pendingIndex;
+    }
 
-    var navelem = document.getElementsByClassName("navbar-toggler");
-    window.addEventListener('click', function (e) {
-        if (navelem[0].style.display != "none") {   // If not mobile
-            if ($searchResults.style.display == "block" && !$searchResults.contains(e.target) && !$searchInput.contains(e.target)) {
-                $searchResults.style.display = "none";
-                currentTerm = "";
+    function closeResults() {
+        generation++;
+        clearTimeout(timer);
+        results.hidden = true;
+        items.replaceChildren();
+        status.textContent = "";
+    }
+
+    function teaser(body, terms) {
+        const words = String(body ?? "").match(/\S+/g) ?? [];
+        const stems = terms.map(term => elasticlunr.stemmer(term.toLowerCase()));
+        const matches = words.map(word => stems.some(stem => elasticlunr.stemmer(word.toLowerCase()).startsWith(stem)));
+        const size = Math.min(words.length, 30);
+        let weight = matches.slice(0, size).filter(Boolean).length;
+        let best = weight, start = 0;
+        for (let i = size; i < words.length; i++) {
+            weight += Number(matches[i]) - Number(matches[i - size]);
+            if (weight > best) { best = weight; start = i - size + 1; }
+        }
+        const fragment = document.createDocumentFragment();
+        if (start) fragment.append("... ");
+        for (let i = start; i < start + size; i++) {
+            if (i > start) fragment.append(" ");
+            if (matches[i]) {
+                const mark = document.createElement("b");
+                mark.textContent = words[i];
+                fragment.append(mark);
+            } else fragment.append(words[i]);
+        }
+        if (start + size < words.length) fragment.append(" ...");
+        return fragment;
+    }
+
+    function isArchived(item) {
+        try { return new URL(item.ref, location.href).pathname.split("/").includes("archive"); }
+        catch { return false; }
+    }
+
+    function render(found, term, count = limit) {
+        items.replaceChildren();
+        let archiveHeading = false;
+        for (const item of found.slice(0, count)) {
+            let url;
+            try { url = new URL(item.ref, location.href); } catch { continue; }
+            if (url.origin !== location.origin || !["http:", "https:"].includes(url.protocol)) continue;
+            if (isArchived(item) && !archiveHeading) {
+                const heading = document.createElement("h3");
+                heading.textContent = "Archive";
+                items.append(heading);
+                archiveHeading = true;
             }
+            const card = document.createElement("div");
+            card.className = "search-results__item";
+            const link = document.createElement("a");
+            link.href = url.href;
+            const title = document.createElement("h5");
+            title.textContent = item.doc.title ?? "";
+            const text = document.createElement("div");
+            text.append(teaser(item.doc.body, term.split(/\s+/)));
+            link.append(title, text);
+            card.append(link);
+            items.append(card);
+        }
+        if (found.length > count) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "nav-link";
+            button.textContent = `Load all ${found.length} results`;
+            button.addEventListener("click", () => render(found, term, found.length));
+            items.append(button);
+        }
+    }
+
+    async function search(term, request) {
+        try {
+            const index = await loadIndex();
+            if (request !== generation) return;
+            const found = index.search(term, options).sort((a, b) => Number(isArchived(a)) - Number(isArchived(b)));
+            status.textContent = found.length ? `${found.length} results` : "No results found";
+            render(found, term);
+        } catch {
+            if (request === generation) status.textContent = "Search is unavailable. Try again shortly.";
+        }
+    }
+
+    input.addEventListener("input", () => {
+        closeResults();
+        const term = input.value.trim();
+        if (term.length < 3) return;
+        results.hidden = false;
+        status.textContent = "Searching...";
+        const request = generation;
+        timer = setTimeout(() => search(term, request), 150);
+    });
+
+    function setOpen(open) {
+        container.classList.toggle("search-open", open);
+        toggle.setAttribute("aria-expanded", String(open));
+        if (open) input.focus();
+        else closeResults();
+    }
+    toggle.addEventListener("click", () => setOpen(!container.classList.contains("search-open")));
+    document.addEventListener("click", event => {
+        if (!document.getElementById("search-float").contains(event.target)) setOpen(false);
+    });
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && (container.classList.contains("search-open") || !results.hidden)) {
+            setOpen(false);
+            toggle.focus();
         }
     });
-}
-
-
-if (document.readyState === "complete" ||
-    (document.readyState !== "loading" && !document.documentElement.doScroll)
-) {
-    initSearch();
-} else {
-    document.addEventListener("DOMContentLoaded", initSearch);
-}
-
-
-
-function toggleSearch(e) {
-    var s = document.getElementById("search");
-    if (s.style.width != "15em") {
-        // s.hidden = false;
-        s.style.display = "block";
-        setTimeout(() => {
-            s.style.width = "15em";
-            s.style.opacity = "1"
-        }, 100)
-    } else {
-        s.classList.remove("w-100")
-        // setTimeout(() => s.hidden = true, 100)
-        s.style.width = "0";
-        s.style.opacity = "0";
-        setTimeout(() => {
-            s.style.display = "none";
-        }, 250)
-    }
-}
+})();
