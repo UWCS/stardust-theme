@@ -1,6 +1,6 @@
 {% import "macros/formatters.html" as formatters %}
 
-{% macro cat_accordion(section, first, preview=false) %}
+{% macro cat_accordion(section, preview=false) %}
 {% set id = section.components | last %}
 
 <div class="accordion-item">
@@ -12,7 +12,7 @@
           {{ section.title }}
       </button>
   </h2>
-  <div id="collapse-{{ id }}" class="accordion-collapse show">
+  <div id="collapse-{{ id }}" class="accordion-collapse collapse show">
       <div class="accordion-body p-0">
         {% for page in section.pages %}
           {{ self::merch_item(page=page, preview=preview) }}
@@ -27,11 +27,18 @@
 {% macro merch_item(page, preview=false, full=false) %}
 {# Single merch item card #}
 {% if not page.extra.hidden | default(value=false) %}  <!-- do not show hidden items - didn't want to yeet the old items not being currently sold so they don't have to be recreated from scratch-->
+  {% set_global images = [] %}
+  {% for asset in page.assets | sort %}
+    {% set lower_asset = asset | lower %}
+    {% if lower_asset is matching("[.](jpg|jpeg|png|webp|avif|gif)$") %}
+      {% set_global images = images | concat(with=asset) %}
+    {% endif %}
+  {% endfor %}
   <div class="card p-0 m-3">
     <div class="d-flex flex-column flex-sm-row">
-      {% if page.assets | length > 0 %}
-      {{ self::carousel(page=page) }}
-      
+      {% if images | length > 0 %}
+      {{ self::carousel(page=page, images=images) }}
+
       <div class="col-sm-8">
       {% else %}
       <div class="col-12">
@@ -43,7 +50,7 @@
             <span class="badge rounded-pill text-bg-primary fs-4 ms-auto">£{{ page.extra.price }}</span>
           </div>
           <div class="card-text flex-grow-1 fs-5">
-            {{ formatters::summarise(summary=page.summary, content=page.content, full=full, link=page.permalink) }}
+            {{ formatters::summarise(summary=page.summary | default(value=""), content=page.content, full=full, link=page.permalink) }}
           </div>
           {% if not preview %}
             <a class="btn btn-primary btn-lg fs-4 mt-3" href="{{ page.extra.link }}" target="_blank" rel="noopener noreferrer">
@@ -59,29 +66,25 @@
 {% endmacro %}
 
 
-{% macro carousel(page) %}
+{% macro carousel(page, images) %}
 {# Image carousel for each merch item card #}
   <div id="carousel-{{ page.slug }}" class="carousel zoom slide rounded-start w-100 h-100 overflow-hidden p-4" style="aspect-ratio: 1 / 1">
-    {% if page.assets | length > 1 %}
+    {% if images | length > 1 %}
       {# for some reason bootstrap doesnt remove list styling #}
       <ol class="carousel-indicators" style="list-style-type: none;">
-        {%- for asset in page.assets | sort -%}
-          {%- if asset is matching("[.](jpg|png)$") -%}
+        {%- for asset in images -%}
             <li data-bs-target="#carousel-{{ page.slug }}" data-bs-slide-to="{{ loop.index0 }}" {% if loop.first %} class="active"{% endif %}></li>
-          {%- endif %}
         {%- endfor %}
       </ol>
     {% endif %}
     <div class="carousel-inner">
-      {%- for asset in page.assets | sort -%}
-        {%- if asset is matching("[.](jpg|png)$") -%}
-          <div class="carousel-item {% if loop.first %} active{% endif %}" {% if not loop.first %} loading="lazy"{% endif %}>
-            <img class="d-block w-100" style="aspect-ratio: 1 / 1; object-fit: contain;" src=" {{ asset }}">
+      {%- for asset in images -%}
+          <div class="carousel-item {% if loop.first %} active{% endif %}">
+            <img class="d-block w-100" style="aspect-ratio: 1 / 1; object-fit: contain;" src="{{ asset }}" alt="{{ page.title }} — image {{ loop.index }}" {% if not loop.first %}loading="lazy"{% endif %}>
           </div>
-        {%- endif %}
       {%- endfor %}
     </div>
-    {% if page.assets | length > 1 %}
+    {% if images | length > 1 %}
       <button class="carousel-control-prev" type="button" data-bs-target="#carousel-{{ page.slug }}" data-bs-slide="prev">
         <span class="carousel-control-prev-icon" aria-hidden="true"></span>
         <span class="visually-hidden">Previous</span>

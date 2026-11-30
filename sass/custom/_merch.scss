@@ -1,7 +1,5 @@
-@import "../bootstrap/mixins/breakpoints";
-
-.text-bg-primary,
-.btn-primary {
+[data-merch-shop] .text-bg-primary,
+[data-merch-shop] .btn-primary {
     color: var(--bs-emphasis-color) !important;
     font-weight: bold;
 }
@@ -25,7 +23,7 @@ ul.gallery {
     .zoom:hover,
     .zoom:active,
     .zoom:focus {
-        /**adjust scale to desired size, 
+        /**adjust scale to desired size,
         add browser prefixes**/
         -ms-transform: scale(1.5);
         -moz-transform: scale(1.5);
@@ -46,7 +44,7 @@ ul.gallery {
 }
 
 
-/**To keep upscaled images visible on mobile, 
+/**To keep upscaled images visible on mobile,
     increase left & right margins a bit**/
 @media only screen and (max-width: 768px) {
     ul.gallery {

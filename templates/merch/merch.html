@@ -1,52 +1,19 @@
-{% extends "base.html" %}
-
+{% extends "merch/base.html" %}
 {% import "macros/merch.html" as merch %}
 
-{% block title %}{{ section.title }}{% endblock title %}
-
-{% block head %}
-<script>
-  const startDate = new Date("{{ section.extra.start }}");
-  const endDate = new Date("{{ section.extra.end }}");
-  const preview = {{ section.extra.preview }};
-</script>
-
-{{ super() }}
-<script src="{{ get_url(path='scripts/countdown.js', cachebust=true) }}"></script>
-{% endblock head %}
-
-{% block outercontents %}
-<article id="content" class="py-4 flex-grow-1">
-
-<div class="alert alert-info" id="countdown-alert" role="alert" hidden>
-    <i class="bi bi-info-circle-fill icon"></i> <span class="countdown"></span>
-</div>
-
-{% if section.extra.preview %}
-    <div class="alert alert-danger" role="alert">
-        <i class="bi bi-exclamation-octagon-fill"></i> This is a preview: all designs and prices are subject to change.
-    </div>
-{% endif %}
-
-{% block secbody %}{{ section.content | safe}}{% endblock %}
-
+{% block shop_intro %}
+{{ section.content | safe }}
 <hr>
-<div class="posts p-2 gap-3 vstack">
-  
-  <div class="accordion while-open" id="main-accordion">
-    {% for sub in section.subsections %}
-      {% set subsect = get_section(path=sub) %}
-      {% if subsect.pages and not subsect.extra.hide %}
-        {{ merch::cat_accordion(section=subsect, first=loop.first, preview=section.extra.preview) }}
-      {% endif %}
-    {% endfor %}
-  </div>
-  {% if not section.extra.preview %}
-    <div class="while-closed" hidden>
-      <p>Thanks for ordering! UWCS Merch Shop is now closed. We'll be ordering all the items ASAP.</p>
-    </div>
-  {% endif %}
+{% endblock %}
+
+{% block shop_items %}
+{% set shop = get_section(path="merch/_index.md") %}
+<div class="accordion" id="main-accordion">
+  {% for sub in section.subsections %}
+    {% set subsect = get_section(path=sub) %}
+    {% if subsect.pages and not subsect.extra.hide %}
+      {{ merch::cat_accordion(section=subsect, preview=shop.extra.preview) }}
+    {% endif %}
+  {% endfor %}
 </div>
-<div>
-</article>
-{% endblock outercontents%}
+{% endblock %}

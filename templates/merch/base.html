@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}{{ resource.title }}{% endblock title %}
+
+{% block head %}
+{{ super() }}
+<script src="{{ get_url(path='scripts/countdown.js', cachebust=true) }}" defer></script>
+{% endblock head %}
+
+{% block outercontents %}
+{% set shop = get_section(path="merch/_index.md") %}
+<article id="content" class="py-4 flex-grow-1" data-merch-shop data-start="{{ shop.extra.start }}" data-end="{{ shop.extra.end }}" data-preview="{{ shop.extra.preview }}">
+  <div class="alert alert-info" id="countdown-alert" role="status">
+    <span class="countdown">Enable JavaScript to check the shop's opening times.</span>
+  </div>
+  {% block shop_intro %}{% endblock %}
+  <div class="posts p-2 gap-3 vstack">
+    <div class="while-open" {% if not shop.extra.preview %}hidden{% endif %}>
+      {% block shop_items %}{% endblock %}
+    </div>
+  </div>
+</article>
+{% endblock outercontents %}
