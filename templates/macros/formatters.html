@@ -1,5 +1,3 @@
-{% import "macros/rooms.html" as rooms %}
-
 {%- macro date(date, day=false) -%}
 {% set format = "%a" -%}
 {% if not day -%}
@@ -31,14 +29,6 @@
 {{ utc | date(format="%Y%m%dT%H%M%SZ") }}
 {%- endmacro -%}
 
-
-{%- macro colour(colour) -%}
-{%- if colour is starting_with("#") -%}{{ colour }}
-{%- else -%}
-  {%- set colmap = load_data(path="themes/uwcs/templates/macros/colours.json", format="json") -%}
-  {{ colmap[colour] | default(value=colour) }}
-{%- endif -%}
-{%- endmacro -%}
 
 
 {% macro summarize(summary, content, full=false, marker="<p>Read more >></p>", link="", limit=500) %}

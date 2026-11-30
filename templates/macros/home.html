@@ -1,0 +1,85 @@
+{% import "macros/socials.html" as socials %}
+{% import "macros/sponsors.html" as sponsors %}
+{% import "macros/cards.html" as cards %}
+
+{% macro social_links() %}
+  {# Socials #}
+  <div class="w-100 vstack align-items-center my-5 pt-5">
+    <h1>Our Socials</h1>
+
+    <div id="socials" class="mb-5 col-md-11 gap-3 mx-4">
+      {% set socials = get_section(path="socials/_index.md") %}
+      {% for social in socials.pages %}
+        {% if social.extra.main_skip %}{% continue %}{% endif %}
+        {{ socials::block(social=social) }}
+      {% endfor %}
+    </div>
+  </div>
+
+{% endmacro %}
+
+{% macro sponsor_links() %}
+  {# Sponsors #}
+  <div class="w-100 vstack align-items-center my-5 pb-5">
+    <h1>Our Sponsors</h1>
+
+    <div id="sponsors" class="col-lg-8">
+
+      {% set gold_spon_sec = get_section(path="sponsors/gold/_index.md") %}
+      {{ sponsors::tier(tier="Gold", sponsors=gold_spon_sec.pages, area=27250) }}
+      <hr class="sponsor-divider my-4">
+      {% set silver_spon_sec = get_section(path="sponsors/silver/_index.md") %}
+      {{ sponsors::tier(tier="Silver", sponsors=silver_spon_sec.pages, area=17500) }}
+      <hr class="sponsor-divider my-4">
+      {% set bronze_spon_sec = get_section(path="sponsors/bronze/_index.md") %}
+      {{ sponsors::tier(tier="Bronze", sponsors=bronze_spon_sec.pages, area=15000) }}
+
+    </div>
+  </div>
+
+
+{% endmacro %}
+
+{% macro events() %}
+    {# Events #}
+
+    <a href="https://events.uwcs.co.uk" class="link-body-emphasis text-decoration-none mb-4" aria-label="View all upcoming events" target="_blank">
+      <h1>Events this week</h1>
+    </a>
+    <div class="row">
+      <div class="col-12 col-md-6">
+        <iframe src="https://events.uwcs.co.uk/stardust/front/" style="border: 0" frameborder="0" class="mb-4 rounded-4"></iframe>
+      </div>
+    </div>
+
+    <script>
+      window.addEventListener("message", function(event) {
+        if (event.data.type === "setHeight") {
+          document.querySelector("iframe").style.height = event.data.height + "px";
+        }
+      });
+    </script>
+
+{% endmacro %}
+
+{% macro news() %}
+    {# News #}
+    {% set news_sec = get_section(path="news/_index.md") %}
+    {% set pages = news_sec.pages %}
+    {% if pages %}
+    <a href="{{ get_url(path='news') }}" class="link-body-emphasis text-decoration-none" aria-label="View all latest news">
+      <h1>Latest News</h1>
+    </a>
+
+    <div class="posts pt-2 row gap-3 m-3 mt-0">
+      {% for page in pages %}
+      {% if loop.index > 3 %} {% break %} {% endif %}
+      <!-- Card for each page -->
+      {{ cards::news_card(page=page) }}
+      {% endfor %}
+
+    </div>
+
+    {%endif%}
+
+{% endmacro %}

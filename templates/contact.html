@@ -11,6 +11,7 @@
 {% endblock head %}
 
 {% block content %}
+{% set roles_data = load_data(path="data/roles.toml") %}
 
 {{ resource.content | safe }}
 

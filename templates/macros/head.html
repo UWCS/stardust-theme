@@ -1,0 +1,55 @@
+{% import "macros/formatters.html" as formatters %}
+
+{% macro preview_styles() %}
+
+CMS.registerPreviewStyle("{{ get_url(path="icon-packs/bootstrap-icons.min.css", cachebust=true) }}");
+CMS.registerPreviewStyle("{{ get_url(path="uwcs-bootstrap.css", cachebust=true) }}");
+
+{% endmacro preview_styles %}
+
+{% macro head() %}
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+<link rel="stylesheet" href="{{ get_url(path='uwcs-bootstrap.css', cachebust=true) }}">
+<script src="{{ get_url(path='scripts/bootstrap.bundle.min.js', cachebust=true) }}" defer></script>
+<link rel="stylesheet" href="{{ get_url(path='icon-packs/bootstrap-icons.min.css', cachebust=true) }}">
+<link rel="stylesheet" href="{{ get_url(path='icon-packs/phosphor-bold.css', cachebust=true) }}">
+<script src="{{ get_url(path='scripts/darkmode.js', cachebust=true) }}" defer></script>
+
+{% if config.markdown.highlight_code and config.markdown.highlight_theme == "css" %}
+  <link rel="stylesheet" type="text/css" href="{{ get_url(path='syntax-theme-dark.css') }}" />
+  <link rel="stylesheet" type="text/css" href="{{ get_url(path='syntax-theme-light.css') }}" />
+{% endif %}
+
+<script src="{{ get_url(path='scripts/elasticlunr.min.js') }}" defer></script>
+<script src="{{ get_url(path='scripts/search.js') }}" defer></script>
+
+<link rel="icon" type="image/x-icon" href="{{ get_url(path='assets/favicon.png', cachebust=true) }}">
+
+{% endmacro head %}
+
+{% macro opengraph(resource) -%}
+
+{# Open Graph #}
+<meta property="og:title" content="{%- if resource.title -%} {{ resource.title }} {%- else -%} {{ resource.name }} {%- endif -%}" />
+  {% set description = "" -%}
+  {% if current_path == "/" -%}
+    {% set description = "UWCS is free-to-join, and open to anyone with an interest in the field of Computer Science. We have ties to the CS department - hosting weekly academic, social and gaming events." -%}
+  {% else -%}
+    {% set description = formatters::summarize(
+      summary=resource.summary | default(value=""),
+      content=resource.content | default(value="")
+    ) | striptags -%}
+  {% endif -%}
+
+  <meta name="description" content="{{ description | trim }}" />
+  <meta property="og:description" content="{{ description | trim }}" />
+  <link rel="canonical" href="{{ current_url }}" />
+  <meta property="og:url" content="{{ current_url }}" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta property="og:image" content="{{ get_url(path="bg-16-9.png")}}" />
+  <meta property="og:locale" content="en_GB" />
+  <meta name="keywords" content="UWCS, Computing, University, Computer Science, Warwick, University of Warwick Computing Society, Programming, Gaming, Coding" />
+
+{% endmacro %}

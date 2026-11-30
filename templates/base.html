@@ -1,7 +1,8 @@
 {% import "macros/sponsors.html" as sponsors %}
-{% import "macros/parts.html" as parts %}
+{% import "macros/head.html" as head %}
+{% import "macros/navigation.html" as navigation %}
+{% import "macros/footer.html" as footer %}
 {% import "macros/shortcodes.html" as shortcodes %}
-{% import "macros/formatters.html" as formatters %}
 
 {% if page %} {% set resource = page %}
 {% elif section %} {% set resource = section %}
@@ -9,11 +10,11 @@
 {% elif taxonomy %} {% set resource = taxonomy %}
 {% endif %}
 
-{% set_global roles_data = load_data(path="data/roles.toml") %}
-
 <!DOCTYPE html>
-<html lang="en"  style="background-color: {{ formatters::colour(colour="grey") }}">
+<html lang="en" data-bs-theme="dark">
 
+<head>
+  <meta charset="utf-8" />
 <script>
   function dark () {
       const curr_light = localStorage.getItem("dark_mode") == "light";
@@ -22,23 +23,21 @@
   dark();
 </script>
 
-<head>
-  <meta charset="utf-8" />
   <title>{% block title %}{{ resource.title | striptags | safe }}{% endblock %} - UWCS</title>
   {% block head %}
-  {{ parts::head() }}
+  {{ head::head() }}
   {% endblock %}
 
   {% block opengraph %}
-  {{ parts::opengraph(resource=resource) }}
+  {{ head::opengraph(resource=resource) }}
   {% endblock %}
 
 </head>
 
-<body class="min-vh-100 viewport-width-100 vstack" style="background-color: var(--bs-body-bg, {{ formatters::colour(colour="grey") }})">
-  {{ parts::nav() }}
+<body class="min-vh-100 viewport-width-100 vstack">
+  {{ navigation::nav() }}
   {% block breadcrumb %}
-  {{ parts::bbreadcrumb() }}
+  {{ navigation::bbreadcrumb() }}
   {% endblock %}
   <div id="main" class="{% block main_extra %}bg-body px-3{% endblock %}">
     {% block outercontents %}
@@ -58,7 +57,7 @@
     </aside>
     {% endblock %}
   </div>
-  {{ parts::footer() }}
+  {{ footer::footer() }}
 </body>
 
 </html>

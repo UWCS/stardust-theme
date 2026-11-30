@@ -1,0 +1,108 @@
+{% import "macros/logos.html" as logos %}
+{% import "macros/shortcodes.html" as shortcodes %}
+
+{% macro nav() %}
+<nav id="nav" class="navbar navbar-expand-lg" {% if config.base_url is containing('draft')%}style="border-color: var(--bs-danger) !important" {% elif config.base_url is containing('sponsor') %} style="border-color: var(--bs-warning) !important" {% endif %}>
+  <div class="container-lg align-items-center">
+
+    <!-- UWCS Logo -->
+    <a class="navbar-brand" href="{{ config.base_url | safe }}" aria-label="Return to homepage">
+      {{ logos::dots_uwcs() }}
+    </a>
+
+    {% set merch = get_section(path="merch/_index.md") %}
+    {% if not merch.extra.hide %}
+      <a class="navbar-brand badge text-bg-warning mx-2 fs-6" href="{{ merch.permalink }}" aria-label="Order Merch">
+        Order Merch
+      </a>
+    {% endif %}
+
+    <!-- Navbar parts for mobile version -->
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar-main"
+      aria-controls="navbar-main" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse w-100" id="navbar-main">
+      <ul class="navbar-nav d-flex w-100">
+      <!-- Include links to top level sections -->
+      {% set sect = get_section(path='_index.md') %}
+      {% for sub in sect.subsections %}
+        {% set subsect = get_section(path=sub) %}
+        {% if subsect.extra.hide or subsect.title == "Merch" %}{% continue %}{% endif %}
+        <li><a class="nav-link" href="{{ subsect.permalink | safe }}" aria-label="Visit {{ subsect.title }}">{{ subsect.title }}</a></li>
+        {% if subsect.title == "News" %}
+          {# Check term exists instead of breaking via get_taxonomy_url. Exclude pages otherwise slow #}
+          {% set t = get_taxonomy_term(kind="categories", term="Meeting Minutes", include_pages=false, required=false) %}
+          {% if t %}
+            <li><a class="nav-link" href="{{ t.permalink }}" aria-label="Visit Meeting Minutes">Meeting Minutes</a></li>
+          {% endif %}
+        {% endif %}
+      {% endfor %}
+
+      <li class="me-lg-2 nav-item dropdown">
+        <a id="navbarDropdown" class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Links to our other projects">
+          Other Links
+        </a>
+        <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
+          <li><a target="_blank" rel="noopener" class="dropdown-item" href="https://techteam.uwcs.co.uk" aria-label="Tech Team Wiki">Tech Team Wiki</a></li>
+          <li><a target="_blank" rel="noopener" class="dropdown-item" href="https://warwickhack.co.uk/" aria-label="Our Hackathon (WHACK)">WHACK</a></li>
+          <li><a target="_blank" rel="noopener" class="dropdown-item" href="https://warwickspeed.run" aria-label="Our speedrunning event">WASD (Warwick Speedrun)</a></li>
+          <li><a target="_blank" rel="noopener" class="dropdown-item" href="https://github.com/UWCS" aria-label="Our github">Our GitHub</a>
+          </li>
+        </ul>
+      </li>
+
+        <li id="search-item" class="ms-lg-auto me-lg-2 nav-item d-flex">
+          <div id="search-float">
+            <div id="search-bar">
+              <button class="fs-4 icon pe-2 nav-link" id="search-toggle" onclick="toggleSearch(this)">{{ shortcodes::icon(icon="ph-magnifying-glass") }}</button>
+              <div id="search" class="search-container pe-2">
+                <input id="search-input" class="form-control" type="search" placeholder="Search">
+              </div>
+            </div>
+            <div class="search-results">
+              <div class="search-results__items"></div>
+            </div>
+          </div>
+        </li>
+
+        <!-- Dark mode toggles -->
+        <li class="vr d-none d-lg-block "></li>
+
+        <li class="nav-item ms-lg-2">
+          <button id="dark-mode" class="nav-link ml-1" type="button" aria-label="Toggle dark mode">
+            <span class="fs-4 icon">{{ shortcodes::icon(icon="ph-moon") }}</span>
+            <span class="d-lg-none ms-2 ms-lg-0">Toggle Dark Mode</span>
+          </button>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+{% endmacro nav %}
+
+
+
+{% macro bbreadcrumb() %}
+<!-- Hacky way for this to work on sections and pages -->
+{% if section %}
+  {% set page = section %}
+{% endif %}
+
+<!-- Don't trigger on top level -->
+{% if page.ancestors | length > 1 %}
+  <nav aria-label="breadcrumb" class="container-lg pt-2 bg-body px-4">
+    <ol class="breadcrumb">
+      <!-- Generate for each ancestor -->
+      {% for parent in page.ancestors %}
+        {% if not loop.first %} <!-- Ignore first -->
+          {% set s = get_section(path=parent, include_pages=false) %}
+          <li class="breadcrumb-item"><a href="{{ s.permalink | safe }}" aria-label="See parent section {{ s.title }}">{{ s.title | truncate(length=25) }}</a></li>
+        {% endif %}
+        {% endfor %}
+      <!-- Include actual page -->
+      <li class="breadcrumb-item active" aria-current="page">{{ page.title | truncate(length=25)}}</li>
+    </ol>
+  </nav>
+{% endif %}
+{% endmacro bbreadcrumb %}

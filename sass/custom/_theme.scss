@@ -1,0 +1,12 @@
+// brand stuff defined in _variables
+:root {
+    --uwcs-blue: #{$uwcs-blue};
+    --uwcs-yellow: #{$uwcs-yellow};
+    --uwcs-grey: #{$uwcs-grey};
+    --uwcs-greyer: #{$uwcs-greyer};
+    background-color: $uwcs-grey;
+}
+
+#foot.home-footer {
+    background-color: $uwcs-blue !important;
+}

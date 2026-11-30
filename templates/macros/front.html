@@ -18,18 +18,7 @@
     <image style="animation-delay: 2.5s  " x="941.5" y="659" width="157" height="157" href="assets/circles/RevisionSession.png"/>
     <image style="animation-delay: 2.625s" x="242.5" y="643" width="167" height="167" href="assets/circles/PubMeal.png"/>
     <image style="animation-delay: 2.75s " x="600" y="620" width="167" height="167" href="assets/circles/BBP.png"/>
-    <svg  x="250" y="318" width="770" height="153" viewBox="0 0 770 153" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <circle fill="#FFC700" cx=57.5 cy=21 r=21 />
-      <circle fill="#FFC700" cx=21.5 cy=57 r=21 />
-      <circle fill="#3A7DFF" cx=57.5 cy=95 r=21 />
-      <circle fill="#3A7DFF" cx=94 cy=131.5 r=21 />
-      <text fill="var(--bs-emphasis-color)" xml:space="preserve" style="white-space: pre" font-family="Title1Montserrat, sans-serif" font-size="55.5465" letter-spacing="0em">
-        <tspan font-weight="600" x="142.923" y="62.2662">University of Warwick</tspan>
-      </text>
-      <text fill="var(--bs-emphasis-color)" xml:space="preserve" style="white-space: pre" font-family="Title2Montserrat, sans-serif" font-size="55.5465" letter-spacing="0em">
-        <tspan font-weight="700" x="142.923" y="130.266">Computing Society</tspan>
-      </text>
-    </svg>
+    {{ self::wordmark(x=250, y=318) }}
   </svg>
 
   <svg id="hero-portrait" class="w-100 overflow-visible" viewBox="0 0 914 975" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
@@ -49,18 +38,23 @@
     <image style="animation-delay: 2.5s  " x="615" y="806" width="136" height="136" href="assets/circles/PubMeal.png"/>
     <image style="animation-delay: 2.625s" x="57" y="736" width="167" height="167" href="assets/circles/BBP.png"/>
 
-    <svg  x="57" y="389" width="770" height="153" viewBox="0 0 770 153" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <circle fill="#FFC700" cx=57.5 cy=21 r=21 />
-      <circle fill="#FFC700" cx=21.5 cy=57 r=21 />
-      <circle fill="#3A7DFF" cx=57.5 cy=95 r=21 />
-      <circle fill="#3A7DFF" cx=94 cy=131.5 r=21 />
-      <text fill="var(--bs-emphasis-color)" xml:space="preserve" style="white-space: pre" font-family="Title1Montserrat" font-size="55.5465" letter-spacing="0em">
-        <tspan font-weight="600" x="142.923" y="62.2662">University of Warwick</tspan>
-      </text>
-      <text fill="var(--bs-emphasis-color)" xml:space="preserve" style="white-space: pre" font-family="Title2Montserrat" font-size="55.5465" letter-spacing="0em">
-        <tspan font-weight="700" x="142.923" y="130.266">Computing Society</tspan>
-      </text>
-    </svg>
+    {{ self::wordmark(x=57, y=389) }}
   </svg>
 </div>
 {% endmacro hero %}
+
+
+{% macro wordmark(x, y) %}
+    <svg  x="{{ x }}" y="{{ y }}" width="770" height="153" viewBox="0 0 770 153" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle fill="var(--uwcs-yellow)" cx=57.5 cy=21 r=21 />
+      <circle fill="var(--uwcs-yellow)" cx=21.5 cy=57 r=21 />
+      <circle fill="var(--uwcs-blue)" cx=57.5 cy=95 r=21 />
+      <circle fill="var(--uwcs-blue)" cx=94 cy=131.5 r=21 />
+      <text fill="var(--bs-emphasis-color)" xml:space="preserve" style="white-space: pre" font-family="Title1Montserrat, sans-serif" font-size="55.5465" letter-spacing="0em">
+        <tspan font-weight="600" x="142.923" y="62.2662">University of Warwick</tspan>
+      </text>
+      <text fill="var(--bs-emphasis-color)" xml:space="preserve" style="white-space: pre" font-family="Title2Montserrat, sans-serif" font-size="55.5465" letter-spacing="0em">
+        <tspan font-weight="700" x="142.923" y="130.266">Computing Society</tspan>
+      </text>
+    </svg>
+{% endmacro %}

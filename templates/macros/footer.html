@@ -1,0 +1,41 @@
+{% import "macros/logos.html" as logos %}
+{% import "macros/shortcodes.html" as shortcodes %}
+
+{% macro footer() %}
+{% set index = current_path=="/" %}
+<footer id="foot" {% if index %} class="home-footer" {% endif %}>
+  <!-- Centred aligned uwcs logo -->
+  <a class="d-flex text-decoration-none" href="{{ config.base_url }}" aria-label="Return to homepage">
+    {% if index %}
+      {{ logos::dots_uwcs(letter="white",dot1="white",dot2="white") }}
+    {% else %}
+      {{ logos::dots_uwcs() }}
+    {% endif %}
+  </a>
+  <!-- Right aligned links -->
+  <ul class="nav justify-content-end list-unstyled d-flex align-items-center">
+    {% set socs = get_section(path="socials/_index.md") %}
+    {% for social in socs.pages %}
+      {% if social.extra.main_skip %}{% continue %}{% endif %}
+        <li class="fs-4 ms-3 d-block {% if social.extra.img and not index %}opacity-50{% endif %}">
+          <a target="_blank" rel="noopener" href="{{ social.extra.link }}"
+            class="d-flex text-{% if index %}white{% else %}muted{% endif %} opacity-hover"
+            aria-label="Visit our {{ social.title }}">
+            {% if social.extra.img %}
+              {% set icon = social.extra.img %}
+            {% elif social.extra.social %}
+              {% set icon = "bi-" ~ social.extra.social %}
+            {% else %}
+              {% set icon = social.components | last %}
+              {% set icon = "bi-" ~ icon %}
+            {% endif %}
+            {{ shortcodes::icon(icon=icon) }}
+          </a>
+        </li>
+    {% endfor %}
+  </ul>
+  <p class="text-{% if index %}white{% else %}muted{% endif %}">
+    Last built: {{ now() | date(format="%Y-%m-%d %H:%M:%S") }}
+  </p>
+</footer>
+{% endmacro footer %}
