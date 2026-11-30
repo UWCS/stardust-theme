@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<feed 
-  xmlns="http://www.w3.org/2005/Atom" 
+<feed
+  xmlns="http://www.w3.org/2005/Atom"
   {% if feed_url is containing("events") -%}
-  xmlns:uwcs="https://uwcs.co.uk">
+  xmlns:uwcs="https://uwcs.co.uk"
   {%- set events = true -%}
   {%- endif %}
   xml:lang="{{ lang }}">
@@ -48,7 +48,7 @@
         {%- else -%}
         <content type="html">{{ page.content | striptags | truncate(length=250) }}</content>
         {%- endif -%}
-        
+
         {% if events %}
         {% if page.extra.time %}<uwcs:time>{{ page.extra.time }}</uwcs:time>{% endif %}
         {% if page.extra.location %}<uwcs:location>{{ page.extra.location }}</uwcs:location>{% endif %}
