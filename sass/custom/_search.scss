@@ -1,7 +1,10 @@
 #search {
     width: 0;
     display: none;
-    transition: all 0.25s;
+    &.search-open {
+        display: block;
+        width: 15em;
+    }
 }
 
 @include media-breakpoint-down(lg) {
@@ -21,12 +24,11 @@
         width: 100% !important;
         overflow: visible !important;
         max-height: none !important;
-        display: block;
         position: unset !important;
     }
 
     #search-item {
-        @extend vstack;
+        flex-direction: column;
     }
 }
 
@@ -58,7 +60,8 @@
 
 .search-results {
     @extend .dropdown-menu;
-    display: none;
+    display: block;
+    &[hidden] { display: none !important; }
     padding: 1rem;
     max-height: 500px;
     overflow: auto;
