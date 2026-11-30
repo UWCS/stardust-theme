@@ -28,3 +28,9 @@
         opacity: 1;
     }
 }
+@media (prefers-reduced-motion: reduce) {
+    #hero > svg > image {
+        animation: none;
+        opacity: 1;
+    }
+}
