@@ -21,8 +21,10 @@ CMS.registerPreviewStyle("{{ get_url(path="uwcs-bootstrap.css", cachebust=true) 
   <link rel="stylesheet" type="text/css" href="{{ get_url(path='syntax-theme-light.css') }}" />
 {% endif %}
 
+{% if config.build_search_index %}
 <script src="{{ get_url(path='scripts/elasticlunr.min.js') }}" defer></script>
 <script src="{{ get_url(path='scripts/search.js') }}" defer></script>
+{% endif %}
 
 <link rel="icon" type="image/x-icon" href="{{ get_url(path='assets/favicon.png', cachebust=true) }}">
 
