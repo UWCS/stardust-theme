@@ -1,10 +1,10 @@
 {% import "macros/formatters.html" as formatters %}
 
 {% macro custom_card(title, subtitle="", date="", summary="", content="", link="", link_text="Read more >>",
-add_card_classes="", add_card_style="", date_format="%d %B %Y") %}
+add_card_classes="", add_card_style="", sum_len=500, title_weight="fw-semibold") %}
 <div class="card w-100 col-lg link-card {{ add_card_classes | safe }}" {{ add_card_style | safe }}>
   <div class="card-body">
-    <h5 class="card-title two-line-clamp d-inline">{{ title | safe }}</h5>
+    <h5 class="card-title two-line-clamp d-inline {{ title_weight }}">{{ title | safe }}</h5>
     {% if subtitle %}
     <h6 class="card-subtitle mb-2 text-body-secondary">{{ subtitle | safe }} </h6>
     {% endif %}
@@ -14,13 +14,13 @@ add_card_classes="", add_card_style="", date_format="%d %B %Y") %}
     </h6>
     {% endif %}
     {% if summary or content %}
-    <p class="card-text four-line-clamp m-0">
-      {{ formatters::summarize(summary=summary, content=content) }}
-    </p>
+    <div class="card-text four-line-clamp m-0">
+      {{ formatters::summarise(summary=summary, content=content, limit=sum_len) }}
+    </div>
     {% endif %}
 
     {% if link %}
-    <a class="stretched-link" href="{{ link }}" class="card-link" aria-label="Read more on {{ title }}">
+    <a class="stretched-link card-link" href="{{ link }}" aria-label="Read more on {{ title }}">
       {{ link_text}}
     </a>
     {% endif %}
@@ -28,13 +28,14 @@ add_card_classes="", add_card_style="", date_format="%d %B %Y") %}
 </div>
 {% endmacro custom_card %}
 
-{% macro news_card(page, title_weight="fw-semibold") %}
+{% macro news_card(page, title_weight="fw-semibold", sum_len=500) %}
 {{ cards::custom_card(
-  title=page.title, 
-  date=page.date | default(value=""), 
-  summary=page.summary | default(value=""), 
-  content=page.content, 
-  link=page.permalink, 
-  title_weight=title_weight
+  title=page.title,
+  date=page.date | default(value=""),
+  summary=page.summary | default(value=""),
+  content=page.content,
+  link=page.permalink,
+  title_weight=title_weight,
+  sum_len=sum_len
 ) }}
 {% endmacro news_card %}

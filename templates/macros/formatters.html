@@ -12,7 +12,7 @@
 
 
 {%- macro time(time) -%}
-{%- if time | date(format="%H:%M") == "00:00" -%} 
+{%- if time | date(format="%H:%M") == "00:00" -%}
 {%- elif time | date(format="%M") == "00" -%} {{ time | date(format="%l%P") }}
 {%- else -%} {{ time | date(format="%l:%M%P") }}
 {%- endif -%}
@@ -31,7 +31,7 @@
 
 
 
-{% macro summarize(summary, content, full=false, marker="<p>Read more >></p>", link="", limit=500) %}
+{% macro summarise(summary, content, full=false, marker="Read more >>", link="", limit=500) %}
 
 {% set summ = "" %}
 {% if full %}
@@ -44,13 +44,13 @@
 {% endif %}
 
 {% if limit > 0 and summ | length > limit %}
-    {% set summ = summ | striptags | truncate(length=limit) %}
+    {% set summ = summ | striptags | truncate(length=limit) | escape %}
 {% endif %}
 
 {{ summ | safe }}
 
 {% if link and marker and not full and summ | length * 1.2 < content | length %}
-  <a href="{{ link }}">{{ marker | safe }}</a>
+  <p><a href="{{ link }}">{{ marker }}</a></p>
 {% endif %}
 
 {% endmacro %}

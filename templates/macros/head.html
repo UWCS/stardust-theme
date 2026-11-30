@@ -38,7 +38,7 @@ CMS.registerPreviewStyle("{{ get_url(path="uwcs-bootstrap.css", cachebust=true) 
   {% if current_path == "/" -%}
     {% set description = "UWCS is free-to-join, and open to anyone with an interest in the field of Computer Science. We have ties to the CS department - hosting weekly academic, social and gaming events." -%}
   {% else -%}
-    {% set description = formatters::summarize(
+    {% set description = formatters::summarise(
       summary=resource.summary | default(value=""),
       content=resource.content | default(value="")
     ) | striptags -%}
