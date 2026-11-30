@@ -15,13 +15,7 @@
 
 <head>
   <meta charset="utf-8" />
-<script>
-  function dark () {
-      const curr_light = localStorage.getItem("dark_mode") == "light";
-      document.documentElement.setAttribute('data-bs-theme', curr_light ? "light" : "dark");
-  }
-  dark();
-</script>
+  <script src="{{ get_url(path='scripts/darkmode.js', cachebust=true) }}"></script>
 
   <title>{% block title %}{{ resource.title | striptags | safe }}{% endblock %} - UWCS</title>
   {% block head %}
